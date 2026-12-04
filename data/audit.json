@@ -1,6 +1,92 @@
 {
   "runs": [
     {
+      "run_id": "2026-12-04T18:53:38+08:00",
+      "status": "ok",
+      "data_fp": "e0a636ca254ec4d4",
+      "as_of": "2026-12-03",
+      "steps": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "mode": "live",
+      "reason": "",
+      "fetch": {
+        "run_date": "2026-12-04",
+        "range": [
+          "20261025",
+          "20261204"
+        ],
+        "items": {
+          "沪深300": {
+            "src": "csindex:H00300",
+            "status": "ok",
+            "added": 1,
+            "last": "2026-12-04"
+          },
+          "中证500": {
+            "src": "csindex:H00905",
+            "status": "ok",
+            "added": 1,
+            "last": "2026-12-04"
+          },
+          "中证1000": {
+            "src": "csindex:H00852",
+            "status": "ok",
+            "added": 1,
+            "last": "2026-12-04"
+          },
+          "科创50": {
+            "src": "csindex:000688",
+            "status": "ok",
+            "added": 1,
+            "last": "2026-12-04"
+          },
+          "A500": {
+            "src": "csindex:000510",
+            "status": "ok",
+            "added": 1,
+            "last": "2026-12-04"
+          },
+          "中证800": {
+            "src": "csindex:000906",
+            "status": "ok",
+            "added": 1,
+            "last": "2026-12-04"
+          },
+          "价值100": {
+            "src": "cni:480081",
+            "status": "ok",
+            "added": 0,
+            "last": "2026-12-03"
+          },
+          "成长100": {
+            "src": "cni:480080",
+            "status": "ok",
+            "added": 0,
+            "last": "2026-12-03"
+          },
+          "SHELTER": {
+            "src": "sina:sh511010",
+            "status": "ok",
+            "added": 0,
+            "last": "2026-12-03"
+          }
+        }
+      }
+    },
+    {
+      "run_id": "2026-12-04T18:53:54+08:00",
+      "data_fp": "e0a636ca254ec4d4",
+      "bars": 1675,
+      "as_of": "2026-12-03",
+      "status": "live"
+    },
+    {
       "run_id": "2026-12-04T05:17:29+08:00",
       "status": "ok",
       "data_fp": "e0a636ca254ec4d4",
