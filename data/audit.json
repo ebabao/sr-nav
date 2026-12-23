@@ -1,6 +1,92 @@
 {
   "runs": [
     {
+      "run_id": "2026-12-23T09:54:02+08:00",
+      "status": "ok",
+      "data_fp": "47759cd657198a19",
+      "as_of": "2026-12-22",
+      "steps": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "mode": "live",
+      "reason": "",
+      "fetch": {
+        "run_date": "2026-12-23",
+        "range": [
+          "20261113",
+          "20261223"
+        ],
+        "items": {
+          "沪深300": {
+            "src": "csindex:H00300",
+            "status": "ok",
+            "added": 1,
+            "last": "2026-12-22"
+          },
+          "中证500": {
+            "src": "csindex:H00905",
+            "status": "ok",
+            "added": 1,
+            "last": "2026-12-22"
+          },
+          "中证1000": {
+            "src": "csindex:H00852",
+            "status": "ok",
+            "added": 1,
+            "last": "2026-12-22"
+          },
+          "科创50": {
+            "src": "csindex:000688",
+            "status": "ok",
+            "added": 1,
+            "last": "2026-12-22"
+          },
+          "A500": {
+            "src": "csindex:000510",
+            "status": "ok",
+            "added": 1,
+            "last": "2026-12-22"
+          },
+          "中证800": {
+            "src": "csindex:000906",
+            "status": "ok",
+            "added": 1,
+            "last": "2026-12-22"
+          },
+          "价值100": {
+            "src": "cni:480081",
+            "status": "ok",
+            "added": 1,
+            "last": "2026-12-22"
+          },
+          "成长100": {
+            "src": "cni:480080",
+            "status": "ok",
+            "added": 1,
+            "last": "2026-12-22"
+          },
+          "SHELTER": {
+            "src": "sina:sh511010",
+            "status": "ok",
+            "added": 1,
+            "last": "2026-12-22"
+          }
+        }
+      }
+    },
+    {
+      "run_id": "2026-12-23T09:54:15+08:00",
+      "data_fp": "47759cd657198a19",
+      "bars": 1688,
+      "as_of": "2026-12-22",
+      "status": "live"
+    },
+    {
       "run_id": "2026-12-22T10:57:51+08:00",
       "status": "ok",
       "data_fp": "af49256f04026fb8",
@@ -2807,20 +2893,6 @@
       ],
       "mode": "live",
       "reason": ""
-    },
-    {
-      "run_id": "2026-11-20T22:52:46+08:00",
-      "data_fp": "55791db45e117569",
-      "bars": 1666,
-      "as_of": "2026-11-20",
-      "status": "snapshot"
-    },
-    {
-      "run_id": "2026-11-20T22:50:54+08:00",
-      "data_fp": "55791db45e117569",
-      "bars": 1666,
-      "as_of": "2026-11-20",
-      "status": "ok"
     }
   ]
 }
