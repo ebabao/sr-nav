@@ -369,15 +369,16 @@ def build(sync_info=None):
                 sync_info = {}
     meta = {
         'schema': SCHEMA,
-        'name': '行业轮动增强版 · 风格自适应动量轮动 v1.0',
-        'version': 'v1.0',
+        'name': '行业轮动增强版 · 风格自适应动量轮动 v1.1 (C方案)',
+        'version': 'v1.1',
         'start': dates[0], 'end': dates[-1], 'bars': len(dates),
         'as_of': dates[-1],
         'data_fingerprint': fp,
         'price_convention': '宽基用全收益指数(沪深300/500/1000 H系列, 价值/成长100 国证480系列); 科创50/A500/中证800用价格指数; 国债用ETF 511010收盘',
         'params': {'K': 1, 'freq': 10, 'cost_bps': 8, 'hedge': 0.5,
                    'fit_gate': 'er_dd', 'gate_floor': 0.2, 'dd_crash_th': -0.18,
-                   'cb_mode': 'cooldown', 'cb_dd_start': -0.10, 'cb_share': 1.0, 'cb_days': 20},
+                   'cb_mode': 'cooldown', 'cb_dd_start': -0.10, 'cb_share': 1.0, 'cb_days': 5,
+                   'score_extra': {'trend_eff_20': 0.2}},
         'publish': 'data/ 同源发布目录，静态页 fetch(no-store) 读取，页面无需重建',
         'sync': sync_info or {},
     }

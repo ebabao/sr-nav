@@ -281,7 +281,7 @@ var Fr={},Gr={};var Wr,Hr=function(){function t(t,e,n){var i=this;this._sleepAft
   <div class="wrap" style="padding-bottom:0">
     <div class="hero-eyebrow" id="hb_eyebrow">MOMENTUM STYLE ROTATION</div>
     <h1 id="hb_title">行业轮动增强<span class="dot">·</span>净值看板</h1>
-    <div class="hero-sub" id="hb_sub">风格自适应动量轮动 × 回撤断路器 v1.0 —— 每日自动同步</div>
+    <div class="hero-sub" id="hb_sub">风格自适应动量轮动 × 趋势效率选股 + 短冷却断路器 v1.1 —— 每日自动同步</div>
   </div>
 </div>
 
@@ -367,7 +367,7 @@ var Fr={},Gr={};var Wr,Hr=function(){function t(t,e,n){var i=this;this._sleepAft
         <th>目标描述</th><th>生效日实际持仓</th><th>门控</th>
         <th>市场回撤</th><th>ER</th><th>避险仓</th>
       </tr></thead><tbody id="rbBody"></tbody></table></div>
-      <div class="body"><div class="note">表格默认显示<b>最近 20 条</b>（按信号日倒序），<b>全部记录请下载「完整CSV」</b>；筛选按全部记录匹配后再取最近 20 条。数据来自 v1.0 真实信号日志。<b>T 日收盘产生信号、T+1 成交</b>：「生效日」为数据轴上信号日的下一个交易日；「目标描述」区分纯风格 / 风格+国债按比例 / 100%国债；「实际持仓」为生效日从权重表读取的真实仓位，用于核对目标是否落地。Early（动能减速）在此版只记录不触发避险；「避险」筛选为避险仓位&gt;0 的记录。</div></div>
+      <div class="body"><div class="note">表格默认显示<b>最近 20 条</b>（按信号日倒序），<b>全部记录请下载「完整CSV」</b>；筛选按全部记录匹配后再取最近 20 条。数据来自 v1.1 真实信号日志。<b>T 日收盘产生信号、T+1 成交</b>：「生效日」为数据轴上信号日的下一个交易日；「目标描述」区分纯风格 / 风格+国债按比例 / 100%国债；「实际持仓」为生效日从权重表读取的真实仓位，用于核对目标是否落地。Early（动能减速）在此版只记录不触发避险；「避险」筛选为避险仓位&gt;0 的记录。</div></div>
     </div>
   </section>
 
@@ -381,7 +381,7 @@ var Fr={},Gr={};var Wr,Hr=function(){function t(t,e,n){var i=this;this._sleepAft
     <div class="card"><div class="body about" id="aboutBody"></div></div>
   </section>
 
-  <footer>数据来自 v1.0 真实回测 · 中证800 仅作业绩比较基准 · 历史表现不代表未来，不构成投资建议</footer>
+  <footer>数据来自 v1.1 真实回测 · 中证800 仅作业绩比较基准 · 历史表现不代表未来，不构成投资建议</footer>
 </div>
 <script>
 const UP="#d93025",DOWN="#0f9d58",GOLD="#b8860b",NAVY="#132a4a",MUT="#6b7a8c";
@@ -742,7 +742,7 @@ async function loadData(){
   // hero 动态数字
   try{
     const full=statsOf(D.nav,D.dd);
-    document.getElementById('hb_sub').innerHTML='风格自适应动量轮动 × 回撤断路器 v1.0 —— 累计 <b>'+pct(full.total)+
+    document.getElementById('hb_sub').innerHTML='风格自适应动量轮动 × 趋势效率选股 + 短冷却断路器 v1.1 —— 累计 <b>'+pct(full.total)+
       '</b> · 年化 <b>'+pct(full.ann)+'</b> · 最大回撤 <b>'+pct(full.mdd)+'</b>';
   }catch(e){}
   // 策略说明

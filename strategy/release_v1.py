@@ -1,8 +1,10 @@
-"""上线版本 v1.0 —— 候选B策略（风格自适应 + ER/DD门控 + cooldown回撤断路器）。
+"""上线版本 v1.1 —— C方案（风格自适应 + 趋势效率选股 + 短冷却回撤断路器）。
 
-候选B = v0.12 推荐配置：
+v1.1 = v1.0 基础上两处风控改造：
+  1. 选股 score 加入趋势效率 trend_eff_20 × 0.2（过滤弱市"深跌反弹"陷阱）；
+  2. 断路器冷却 cb_days 20 → 5 个信号步（缩短强制国债锁定期，V型反转后及时回场）。
   K=1 / regime_in_score=True / fit_gate=er_dd / gate_floor=0.2 / dd_crash_th=-0.18
-  hedge=0.5 / cooldown断路器 cb_dd_start=-0.10 cb_share=1.0 cb_days=20 cb_reset_peak=True
+  hedge=0.5 / cooldown断路器 cb_dd_start=-0.10 cb_share=1.0 cb_days=5 cb_reset_peak=True
   freq=10 / cost_bps=8 / 全收益指数口径
 
 本脚本只做"固化与发布"：复用现有引擎生成正式产物，不改动任何策略逻辑。
@@ -18,11 +20,11 @@ from style_factors import build_style_factors
 V1_DIR = os.path.join(ev.BASE, "output5", "v1")
 os.makedirs(V1_DIR, exist_ok=True)
 
-# ===== v1.0 配置快照（候选B）=====
+# ===== v1.1 配置快照（C方案）=====
 V1_CONFIG = {
-    "version": "v1.0",
-    "name": "风格自适应动量轮动 + 回撤断路器（候选B）",
-    "released": "2026-11-19",
+    "version": "v1.1",
+    "name": "风格自适应动量轮动 + 趋势效率选股 + 短冷却断路器（C方案）",
+    "released": "2026-12-27",
     "data_basis": "全收益指数口径（A500价格指数）",
     "assets": ["沪深300", "中证500", "中证1000", "科创50", "成长100", "价值100", "A500"],
     "shelter_etf": "511010 国债ETF",
@@ -31,10 +33,11 @@ V1_CONFIG = {
         "hedge": 0.5, "style_tilt": 0.5, "regime_in_score": True,
         "fit_gate": "er_dd", "gate_floor": 0.2, "dd_crash_th": -0.18,
         "cb_mode": "cooldown", "cb_dd_start": -0.10, "cb_share": 1.0,
-        "cb_days": 20, "cb_reset_peak": True,
+        "cb_days": 5, "cb_reset_peak": True,
+        "score_extra": {"trend_eff_20": 0.2},
     },
     "execution": "T日收盘出信号，T+1收盘执行，含8bps单边成本，零前视",
-    "note": "候选B：近三年回撤改善最全面且ETF实盘期转正；时间外年化不稀释。",
+    "note": "C方案：选股加趋势效率0.2过滤深跌反弹陷阱 + 冷却20→5信号步；全区间年化30.9%/回撤-18.6%/2024+14.6%。",
 }
 
 SEGS = {

@@ -132,7 +132,7 @@ def main():
 
     board = {
         "meta": {
-            "version": "v1.0", "name": "风格自适应动量轮动 · 回撤断路器",
+            "version": "v1.1", "name": "风格自适应动量轮动 · 趋势效率选股 + 短冷却断路器",
             "start": nav.index[0].strftime("%Y-%m-%d"), "end": nav.index[-1].strftime("%Y-%m-%d"),
             "n_days": len(nav), "winrate": round(winrate, 4),
             "last_signal": cur_date,
@@ -148,7 +148,8 @@ def main():
         "params": {"K": 1, "freq": 10, "cost_bps": 8, "hedge": 0.5,
                    "fit_gate": "er_dd", "gate_floor": 0.2, "dd_crash_th": -0.18,
                    "cb_mode": "cooldown", "cb_dd_start": -0.10,
-                   "cb_share": 1.0, "cb_days": 20},
+                   "cb_share": 1.0, "cb_days": 5,
+                   "score_extra": {"trend_eff_20": 0.2}},
     }
     with open(os.path.join(V1_DIR, "v1_dashboard_data.json"), "w", encoding="utf-8") as f:
         json.dump(board, f, ensure_ascii=False, separators=(",", ":"))

@@ -38,7 +38,9 @@ def run_style_adaptive(close, F, R, shelter, K=2, freq=10, start="2020-01-02", e
                        dd_crash_th=-0.12, return_weights=False,
                        cb_dd_start=None, cb_dd_full=-0.18, shelter_cap=1.0,
                        cb_mode="cppi", cb_share=0.5, cb_days=10, cb_reset_peak=True,
-                       ext_warn=None):
+                       ext_warn=None, mb=None,
+                       score_extra=None, pos_w=0.0, pos_win=60,
+                       abs_mom=None, k_dyn=None):
     """风格自适应回测。T日信号，T+1执行，含成本。
 
     return_weights=True 时额外返回第5个值 W（每日收盘持仓权重 DataFrame，
@@ -88,6 +90,15 @@ def run_style_adaptive(close, F, R, shelter, K=2, freq=10, start="2020-01-02", e
 
     # 主选股分数：rank_mom 为主 + rs_accel + 短动量（均为 z-score）
     score = csz(F["rank_mom_20"]) + 0.4 * csz(F["rs_accel"]) + 0.3 * csz(F["roc_5"])
+    # 可选：趋势质量/相对强弱等额外因子加权（默认关闭）
+    if score_extra:
+        for _k, _w in score_extra.items():
+            if _k in F:
+                score = score + _w * csz(F[_k])
+    # 可选：距阶段高点位置加分（越接近前高=绝对趋势越强，避免买深跌反弹）
+    if pos_w:
+        pos = close / close.rolling(pos_win).max() - 1.0
+        score = score + pos_w * csz(pos)
     # 风格 beta 标准化（用于 tilt）
     bgv = csz(F["style_beta_gv"]); bls = csz(F["style_beta_ls"])
 
@@ -165,7 +176,10 @@ def run_style_adaptive(close, F, R, shelter, K=2, freq=10, start="2020-01-02", e
                 # 旧逻辑：先用原始score选集合，再仅倾斜权重（K1时无效）
                 sc = score.loc[dt].dropna().sort_values(ascending=False)
             if len(sc) == 0: continue
-            sel = list(sc.index[:K])
+            K_eff = K
+            if k_dyn and pd.notna(eff) and eff < k_dyn.get("gate_th", 0.4):
+                K_eff = int(k_dyn.get("K", 2))
+            sel = list(sc.index[:K_eff])
 
             if regime_in_score:
                 # 已把fit融入score，权重按score相对强度 softly 分配（避免极端集中）
@@ -218,8 +232,41 @@ def run_style_adaptive(close, F, R, shelter, K=2, freq=10, start="2020-01-02", e
                         cb_sh = float(np.clip((abs(dd_self) - abs(cb_dd_start)) / denom, 0.0, 1.0))
                         cb_sh *= shelter_cap
             shelter_w = max(hedge if risk_off else 0.0, cb_sh)
+            # ★市场状态风险预算（可选，默认关闭）：国债仓位锚定市场动量/回撤/波动，而非自身净值回撤，
+            #   避免"满仓国债→净值涨不回前高→永远不解锁"的自我锁定。
+            mb_h = None
+            if mb is not None:
+                _ml, _mh = mb.get("mom_lo", -0.02), mb.get("mom_hi", 0.05)
+                _ds = mb.get("dd_scale", 0.20)
+                _vl, _vh = mb.get("vr_lo", 0.8), mb.get("vr_hi", 1.6)
+                _mom_s = float(np.clip((mom - _ml) / (_mh - _ml), 0.0, 1.0)) if pd.notna(mom) else 0.5
+                _dd_s = float(np.clip(1.0 + dd / _ds, 0.0, 1.0)) if pd.notna(dd) else 0.5
+                _vr_s = float(np.clip((_vh - vr) / (_vh - _vl), 0.0, 1.0)) if pd.notna(vr) else 0.5
+                _wt, _wd, _wv = mb.get("w_trend", 0.5), mb.get("w_dd", 0.3), mb.get("w_vol", 0.2)
+                mb_h = (_wt * _mom_s + _wd * _dd_s + _wv * _vr_s) / max(_wt + _wd + _wv, 1e-9)
+                _floor = mb.get("floor", 0.2)
+                _mb_sw = float(np.clip((1.0 - _floor) * (1.0 - mb_h), 0.0, 1.0))
+                # blend=False（默认）：与原有避险取 max；blend=True：只用市场预算（或按 mix 权重混合）
+                if mb.get("blend", False):
+                    _mix = mb.get("mix", 1.0)
+                    shelter_w = _mix * _mb_sw + (1 - _mix) * shelter_w
+                else:
+                    shelter_w = max(shelter_w, _mb_sw)
             shelter_w = float(np.clip(shelter_w, 0.0, 1.0))
             w = {n: wts[n] * (1 - shelter_w) for n in sel}
+            # 可选：绝对动量保护（Dual Momentum）——选中标的绝对收益未达标，其份额转国债
+            if abs_mom:
+                _win = int(abs_mom.get("win", 20))
+                _th = abs_mom.get("th", 0.0)
+                _am = close.loc[dt] / close.shift(_win).loc[dt] - 1.0
+                _keep = 0.0
+                for _n in list(w.keys()):
+                    _ok = pd.notna(_am.get(_n)) and _am.get(_n) > _th
+                    if not _ok:
+                        _keep += w.pop(_n)
+                if _keep > 0:
+                    shelter_w = float(np.clip(shelter_w + _keep, 0.0, 1.0))
+                    w = {n: wn * (1 - shelter_w) / max(sum(w.values()), 1e-9) for n, wn in w.items()} if sum(w.values()) > 0 else {}
             if shelter_w > 0: w[S] = shelter_w
             pending = w
             logrows.append({"date": dt.strftime("%Y-%m-%d"),

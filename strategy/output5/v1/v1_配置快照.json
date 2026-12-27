@@ -1,7 +1,7 @@
 {
-  "version": "v1.0",
-  "name": "风格自适应动量轮动 + 回撤断路器（候选B）",
-  "released": "2026-11-19",
+  "version": "v1.1",
+  "name": "风格自适应动量轮动 + 趋势效率选股 + 短冷却断路器（C方案）",
+  "released": "2026-12-27",
   "data_basis": "全收益指数口径（A500价格指数）",
   "assets": [
     "沪深300",
@@ -26,9 +26,12 @@
     "cb_mode": "cooldown",
     "cb_dd_start": -0.1,
     "cb_share": 1.0,
-    "cb_days": 20,
-    "cb_reset_peak": true
+    "cb_days": 5,
+    "cb_reset_peak": true,
+    "score_extra": {
+      "trend_eff_20": 0.2
+    }
   },
   "execution": "T日收盘出信号，T+1收盘执行，含8bps单边成本，零前视",
-  "note": "候选B：近三年回撤改善最全面且ETF实盘期转正；时间外年化不稀释。"
+  "note": "C方案：选股加趋势效率0.2过滤深跌反弹陷阱 + 冷却20→5信号步；全区间年化30.9%/回撤-18.6%/2024+14.6%。"
 }
