@@ -40,7 +40,7 @@ def run_style_adaptive(close, F, R, shelter, K=2, freq=10, start="2020-01-02", e
                        cb_mode="cppi", cb_share=0.5, cb_days=10, cb_reset_peak=True,
                        ext_warn=None, mb=None,
                        score_extra=None, pos_w=0.0, pos_win=60,
-                       abs_mom=None, k_dyn=None):
+                       abs_mom=None, k_dyn=None, dd_ladder=None, mkt_lock=None):
     """风格自适应回测。T日信号，T+1执行，含成本。
 
     return_weights=True 时额外返回第5个值 W（每日收盘持仓权重 DataFrame，
@@ -107,6 +107,7 @@ def run_style_adaptive(close, F, R, shelter, K=2, freq=10, start="2020-01-02", e
     wrows = []  # 每日收盘持仓权重（供归因）
     peak_nav = 1.0          # v0.12 断路器：策略净值高水位线（路径依赖，零前视）
     cb_end_idx = -1         # cooldown模式：熔断结束的交易日序号
+    mkt_locked = False      # 市场级避险锁状态（纯mkt_dd，零前视）
     cb_events = 0           # 熔断触发次数（日志用）
 
     for j, dt in enumerate(dates):
@@ -252,6 +253,23 @@ def run_style_adaptive(close, F, R, shelter, K=2, freq=10, start="2020-01-02", e
                     shelter_w = _mix * _mb_sw + (1 - _mix) * shelter_w
                 else:
                     shelter_w = max(shelter_w, _mb_sw)
+            # 可选：市场级避险锁（纯当日收盘可见的 mkt_dd，零前视；跌破enter→100%国债，修复到resume才解锁）
+            if mkt_lock:
+                _mdd = R.loc[dt, "mkt_dd"]
+                if pd.notna(_mdd):
+                    if mkt_locked:
+                        if _mdd >= mkt_lock.get("resume", -0.05):
+                            mkt_locked = False
+                    elif _mdd <= mkt_lock.get("enter", -0.10):
+                        mkt_locked = True
+                    if mkt_locked:
+                        shelter_w = 1.0
+            # 可选：市场回撤分档退守（纯当日收盘可见的 mkt_dd，零前视；与既有避险取max）
+            if dd_ladder and pd.notna(dd):
+                for _th, _sw in dd_ladder:
+                    if dd <= _th:
+                        shelter_w = max(shelter_w, float(_sw))
+                        break
             shelter_w = float(np.clip(shelter_w, 0.0, 1.0))
             w = {n: wts[n] * (1 - shelter_w) for n in sel}
             # 可选：绝对动量保护（Dual Momentum）——选中标的绝对收益未达标，其份额转国债

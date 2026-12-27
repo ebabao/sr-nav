@@ -339,12 +339,15 @@ def build(sync_info=None):
             'gate': r(last_sig['gate'], 3), 'er': r(last_sig['er'], 3),
             'mkt_dd': r(last_sig['mkt_dd'], 3), 'accel': r(last_sig['accel'], 5),
             'vol_ratio': r(last_sig['vol_ratio'], 3), 'dd_self': r(last_sig['dd_self'], 3),
+            'mkt_lock': bool(last_sig['mkt_dd'] <= -0.14),
         },
         'rules': [
-            {'name': '动量轮动', 'rule': '每10个交易日按综合动量得分选最强1个宽基(K=1)，T+1收盘执行'},
+            {'name': '动量轮动', 'rule': '每10个交易日按综合动量得分选最强1个宽基(K=1)，T日收盘出信号、T+1收盘执行'},
+            {'name': '趋势效率选股', 'rule': 'score加入trend_eff_20×0.2，过滤弱市深跌反弹陷阱'},
             {'name': '风格适配门控', 'rule': 'er_dd门控：ER流畅度+回撤双因子，gate_floor=0.2，深跌时gate→0不押风格'},
             {'name': 'Momentum Crash过滤', 'rule': 'dd_crash_th=-0.18，个股/风格 crash 时剔除信号'},
-            {'name': '回撤断路器(cooldown)', 'rule': '自身净值回撤≤-10%→满仓国债20日→强制回补并重置高水位'},
+            {'name': '回撤断路器(cooldown)', 'rule': '自身净值回撤≤-10%→满仓国债5个交易日→强制回补并重置高水位'},
+            {'name': '市场级避险锁', 'rule': '当日收盘可见市场回撤mkt_dd≤-14%→100%国债锁仓，修复至≥-5%才解锁；纯mkt_dd状态机、无日期硬编码、零前视'},
             {'name': '避险资产', 'rule': '退守标的=国债ETF 511010(绝对避险)，hedge=0.5基础对冲仓位'},
         ],
     }
@@ -369,8 +372,8 @@ def build(sync_info=None):
                 sync_info = {}
     meta = {
         'schema': SCHEMA,
-        'name': '行业轮动增强版 · 风格自适应动量轮动 v1.1 (C方案)',
-        'version': 'v1.1',
+        'name': '行业轮动增强版 · 风格自适应动量轮动 v1.2 (C方案 + 市场级避险锁)',
+        'version': 'v1.2',
         'start': dates[0], 'end': dates[-1], 'bars': len(dates),
         'as_of': dates[-1],
         'data_fingerprint': fp,
@@ -378,7 +381,8 @@ def build(sync_info=None):
         'params': {'K': 1, 'freq': 10, 'cost_bps': 8, 'hedge': 0.5,
                    'fit_gate': 'er_dd', 'gate_floor': 0.2, 'dd_crash_th': -0.18,
                    'cb_mode': 'cooldown', 'cb_dd_start': -0.10, 'cb_share': 1.0, 'cb_days': 5,
-                   'score_extra': {'trend_eff_20': 0.2}},
+                   'score_extra': {'trend_eff_20': 0.2},
+                   'mkt_lock': {'enter': -0.14, 'resume': -0.05}},
         'publish': 'data/ 同源发布目录，静态页 fetch(no-store) 读取，页面无需重建',
         'sync': sync_info or {},
     }

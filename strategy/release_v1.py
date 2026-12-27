@@ -1,11 +1,13 @@
-"""上线版本 v1.1 —— C方案（风格自适应 + 趋势效率选股 + 短冷却回撤断路器）。
+"""上线版本 v1.2 —— C方案 + 市场级避险锁（风格自适应 + 趋势效率选股 + 短冷却断路器 + mkt_dd锁）。
 
+v1.2 = v1.1 基础上新增零前视市场级避险锁：
+  mkt_dd <= -0.14 进入「100%国债锁」，直到 mkt_dd >= -0.05 才解锁；仅用 T 日收盘可见市场回撤。
 v1.1 = v1.0 基础上两处风控改造：
   1. 选股 score 加入趋势效率 trend_eff_20 × 0.2（过滤弱市"深跌反弹"陷阱）；
   2. 断路器冷却 cb_days 20 → 5 个信号步（缩短强制国债锁定期，V型反转后及时回场）。
   K=1 / regime_in_score=True / fit_gate=er_dd / gate_floor=0.2 / dd_crash_th=-0.18
   hedge=0.5 / cooldown断路器 cb_dd_start=-0.10 cb_share=1.0 cb_days=5 cb_reset_peak=True
-  freq=10 / cost_bps=8 / 全收益指数口径
+  freq=10 / cost_bps=8 / mkt_lock enter=-0.14 resume=-0.05 / 全收益指数口径
 
 本脚本只做"固化与发布"：复用现有引擎生成正式产物，不改动任何策略逻辑。
 产物落盘 output5/v1/：净值、信号、权重、分段/分年绩效、看板数据JSON、版本配置快照。
@@ -20,10 +22,10 @@ from style_factors import build_style_factors
 V1_DIR = os.path.join(ev.BASE, "output5", "v1")
 os.makedirs(V1_DIR, exist_ok=True)
 
-# ===== v1.1 配置快照（C方案）=====
+# ===== v1.2 配置快照（C方案 + 市场级避险锁）=====
 V1_CONFIG = {
-    "version": "v1.1",
-    "name": "风格自适应动量轮动 + 趋势效率选股 + 短冷却断路器（C方案）",
+    "version": "v1.2",
+    "name": "风格自适应动量轮动 + 趋势效率选股 + 短冷却断路器 + 市场级避险锁（C方案 v1.2）",
     "released": "2026-12-27",
     "data_basis": "全收益指数口径（A500价格指数）",
     "assets": ["沪深300", "中证500", "中证1000", "科创50", "成长100", "价值100", "A500"],
@@ -35,9 +37,10 @@ V1_CONFIG = {
         "cb_mode": "cooldown", "cb_dd_start": -0.10, "cb_share": 1.0,
         "cb_days": 5, "cb_reset_peak": True,
         "score_extra": {"trend_eff_20": 0.2},
+        "mkt_lock": {"enter": -0.14, "resume": -0.05},
     },
     "execution": "T日收盘出信号，T+1收盘执行，含8bps单边成本，零前视",
-    "note": "C方案：选股加趋势效率0.2过滤深跌反弹陷阱 + 冷却20→5信号步；全区间年化30.9%/回撤-18.6%/2024+14.6%。",
+    "note": "C方案v1.2：在趋势效率0.2+冷却5日基础上加市场级避险锁(mkt_dd<=-14%进100%国债, >=-5%解锁)，纯当日收盘可见、零前视；2024与9·24表现完全不变，2026深跌段全程锁仓国债。",
 }
 
 SEGS = {
