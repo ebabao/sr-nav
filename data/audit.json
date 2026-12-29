@@ -1,6 +1,92 @@
 {
   "runs": [
     {
+      "run_id": "2026-12-29T12:05:47+08:00",
+      "status": "ok",
+      "data_fp": "0349ac421e6432c7",
+      "as_of": "2026-12-28",
+      "steps": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "mode": "live",
+      "reason": "",
+      "fetch": {
+        "run_date": "2026-12-29",
+        "range": [
+          "20261119",
+          "20261229"
+        ],
+        "items": {
+          "沪深300": {
+            "src": "csindex:H00300",
+            "status": "ok",
+            "added": 1,
+            "last": "2026-12-28"
+          },
+          "中证500": {
+            "src": "csindex:H00905",
+            "status": "ok",
+            "added": 1,
+            "last": "2026-12-28"
+          },
+          "中证1000": {
+            "src": "csindex:H00852",
+            "status": "ok",
+            "added": 1,
+            "last": "2026-12-28"
+          },
+          "科创50": {
+            "src": "csindex:000688",
+            "status": "ok",
+            "added": 1,
+            "last": "2026-12-28"
+          },
+          "A500": {
+            "src": "csindex:000510",
+            "status": "ok",
+            "added": 1,
+            "last": "2026-12-28"
+          },
+          "中证800": {
+            "src": "csindex:000906",
+            "status": "ok",
+            "added": 1,
+            "last": "2026-12-28"
+          },
+          "价值100": {
+            "src": "cni:480081",
+            "status": "ok",
+            "added": 1,
+            "last": "2026-12-28"
+          },
+          "成长100": {
+            "src": "cni:480080",
+            "status": "ok",
+            "added": 1,
+            "last": "2026-12-28"
+          },
+          "SHELTER": {
+            "src": "sina:sh511010",
+            "status": "ok",
+            "added": 1,
+            "last": "2026-12-28"
+          }
+        }
+      }
+    },
+    {
+      "run_id": "2026-12-29T12:06:21+08:00",
+      "data_fp": "0349ac421e6432c7",
+      "bars": 1692,
+      "as_of": "2026-12-28",
+      "status": "live"
+    },
+    {
       "run_id": "2026-12-28T09:52:36+08:00",
       "status": "skipped",
       "data_fp": "6d8781393da166ce",
@@ -2878,88 +2964,6 @@
             "status": "ok",
             "added": 1,
             "last": "2026-11-24"
-          }
-        }
-      }
-    },
-    {
-      "run_id": "2026-11-25T12:43:33+08:00",
-      "data_fp": "8cd6611c3d32989d",
-      "bars": 1668,
-      "as_of": "2026-11-24",
-      "status": "live"
-    },
-    {
-      "run_id": "2026-11-24T13:42:44+08:00",
-      "status": "skipped",
-      "data_fp": "7b51af035212833a",
-      "as_of": "2026-11-23",
-      "steps": [
-        1,
-        2
-      ],
-      "mode": "live",
-      "reason": "无新交易日(抓数added=0)",
-      "fetch": {
-        "run_date": "2026-11-24",
-        "range": [
-          "20261015",
-          "20261124"
-        ],
-        "items": {
-          "沪深300": {
-            "src": "csindex:H00300",
-            "status": "ok",
-            "added": 0,
-            "last": "2026-11-23"
-          },
-          "中证500": {
-            "src": "csindex:H00905",
-            "status": "ok",
-            "added": 0,
-            "last": "2026-11-23"
-          },
-          "中证1000": {
-            "src": "csindex:H00852",
-            "status": "ok",
-            "added": 0,
-            "last": "2026-11-23"
-          },
-          "科创50": {
-            "src": "csindex:000688",
-            "status": "ok",
-            "added": 0,
-            "last": "2026-11-23"
-          },
-          "A500": {
-            "src": "csindex:000510",
-            "status": "ok",
-            "added": 0,
-            "last": "2026-11-23"
-          },
-          "中证800": {
-            "src": "csindex:000906",
-            "status": "ok",
-            "added": 0,
-            "last": "2026-11-23"
-          },
-          "价值100": {
-            "src": "cni:480081",
-            "status": "ok",
-            "added": 0,
-            "last": "2026-11-23"
-          },
-          "成长100": {
-            "src": "cni:480080",
-            "status": "ok",
-            "added": 0,
-            "last": "2026-11-23"
-          },
-          "SHELTER": {
-            "src": "sina:sh511010",
-            "status": "ok",
-            "added": 0,
-            "last": "2026-11-23"
           }
         }
       }
